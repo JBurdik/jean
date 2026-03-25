@@ -747,9 +747,10 @@ export const CODEX_DEFAULT_MAGIC_PROMPT_EFFORTS: MagicPromptReasoningEfforts = {
 }
 
 /** OpenCode preset: same as Codex */
-export const OPENCODE_DEFAULT_MAGIC_PROMPT_EFFORTS: MagicPromptReasoningEfforts = {
-  ...CODEX_DEFAULT_MAGIC_PROMPT_EFFORTS,
-}
+export const OPENCODE_DEFAULT_MAGIC_PROMPT_EFFORTS: MagicPromptReasoningEfforts =
+  {
+    ...CODEX_DEFAULT_MAGIC_PROMPT_EFFORTS,
+  }
 
 /**
  * Per-prompt provider overrides. null = use global default_provider.
@@ -854,8 +855,7 @@ function makeBackendsPreset(backend: string): MagicPromptBackends {
   }
 }
 
-export const CLAUDE_DEFAULT_MAGIC_PROMPT_BACKENDS =
-  makeBackendsPreset('claude')
+export const CLAUDE_DEFAULT_MAGIC_PROMPT_BACKENDS = makeBackendsPreset('claude')
 export const CODEX_DEFAULT_MAGIC_PROMPT_BACKENDS = makeBackendsPreset('codex')
 export const OPENCODE_DEFAULT_MAGIC_PROMPT_BACKENDS =
   makeBackendsPreset('opencode')
@@ -1177,7 +1177,6 @@ export const backendOptions: { value: CliBackend; label: string }[] = [
   { value: 'opencode', label: 'OpenCode' },
 ]
 
-
 export type TerminalApp =
   | 'terminal'
   | 'warp'
@@ -1275,7 +1274,7 @@ export function getOpenInDefaultLabel(
 export type FontSize = number
 
 export const FONT_SIZE_DEFAULT = 16
-export const ZOOM_LEVEL_DEFAULT = 90
+export const ZOOM_LEVEL_DEFAULT = 100
 
 export const uiFontScaleTicks = [
   { value: 12, label: '12px' },
@@ -1465,7 +1464,7 @@ export const defaultPreferences: AppPreferences = {
   session_naming_model: 'haiku',
   ui_font_size: FONT_SIZE_DEFAULT,
   chat_font_size: FONT_SIZE_DEFAULT,
-  ui_font: 'geist',
+  ui_font: isMacOS ? 'system' : 'geist',
   chat_font: 'geist',
   git_poll_interval: 60,
   remote_poll_interval: 60,

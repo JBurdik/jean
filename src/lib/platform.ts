@@ -1,7 +1,25 @@
 import { isNativeApp } from './environment'
 
-export const isMacOS = navigator.platform.includes('Mac')
-export const isWindows = navigator.platform.includes('Win')
+export type DesktopPlatform = 'macos' | 'windows' | 'linux'
+
+export function getDesktopPlatform(
+  platform = navigator.platform
+): DesktopPlatform {
+  if (platform.includes('Mac')) return 'macos'
+  if (platform.includes('Win')) return 'windows'
+  return 'linux'
+}
+
+export function getNativeAppBodyClasses(
+  platform = navigator.platform
+): string[] {
+  const desktopPlatform = getDesktopPlatform(platform)
+  return ['native-app', `platform-${desktopPlatform}`]
+}
+
+export const isMacOS = getDesktopPlatform() === 'macos'
+export const isWindows = getDesktopPlatform() === 'windows'
+export const isLinux = getDesktopPlatform() === 'linux'
 
 /**
  * Pre-open a blank browser tab synchronously during a user gesture.

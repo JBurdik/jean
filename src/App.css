@@ -47,7 +47,7 @@
 
 :root {
   /* Font families */
-  --font-family-sans: 'Inter', -apple-system, 'Segoe UI', 'Roboto', sans-serif;
+  --font-family-sans: -apple-system, 'Segoe UI', 'Roboto', sans-serif;
   --font-family-mono:
     'JetBrains Mono', ui-monospace, 'SF Mono', 'Menlo', monospace;
 
@@ -308,17 +308,19 @@
   animation: collapsible-up 150ms ease-out;
 }
 
-/* Force GPU compositing layer on scroll viewport to prevent WebKit blank-screen bug.
-   Without this, rapid programmatic scrollTop changes during CSS collapse animations
-   can leave the viewport visually blank until a user scroll gesture forces a repaint. */
-.will-change-scroll {
+/* Limit the GPU compositing scroll workaround to native Linux/WebKitGTK.
+   Keeping translateZ(0) enabled on every desktop platform can soften text/icons
+   after scroll and animation updates, especially on macOS/WebView. */
+body.native-app.platform-linux .will-change-scroll {
   will-change: scroll-position;
   -webkit-transform: translateZ(0);
 }
 
 /* Bell ring animation for unread notifications */
 @keyframes bell-ring {
-  0%, 70%, 100% {
+  0%,
+  70%,
+  100% {
     transform: rotate(0deg);
   }
   5% {
@@ -343,7 +345,8 @@
 
 /* Pulsing glow for running terminal icon indicator */
 @keyframes icon-glow {
-  0%, 100% {
+  0%,
+  100% {
     filter: drop-shadow(0 0 2px rgba(250, 204, 21, 0.5));
   }
   50% {
@@ -367,8 +370,6 @@
 
   body {
     @apply text-foreground;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
     min-height: 100dvh;
     min-width: 100vw;
     position: relative;
@@ -506,8 +507,13 @@ kbd {
 }
 
 /* Hidden scrollbar for horizontally scrollable tab bars */
-.scrollbar-hide::-webkit-scrollbar { display: none; }
-.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
 
 /* Number input spinner — invert arrows in dark mode so they're visible */
 .dark input[type='number']::-webkit-inner-spin-button,

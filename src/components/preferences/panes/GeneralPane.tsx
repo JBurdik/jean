@@ -1,4 +1,11 @@
-import React, { useState, useCallback, useMemo, useEffect, useRef, type FC } from 'react'
+import React, {
+  useState,
+  useCallback,
+  useMemo,
+  useEffect,
+  useRef,
+  type FC,
+} from 'react'
 import { invoke } from '@/lib/transport'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -125,7 +132,7 @@ function getPathUpdateAction(
   brewPkg: string,
   selfUpdateArgs: string[] | null,
   npmPkg?: string,
-  targetVersion?: string,
+  targetVersion?: string
 ): [string, string[]] | null {
   if (packageManager === 'homebrew') {
     return ['brew', ['upgrade', brewPkg]]
@@ -152,16 +159,18 @@ const SettingsSection: React.FC<{
   actions?: React.ReactNode
   children: React.ReactNode
 }> = ({ title, actions, children }) => (
-  <div className="space-y-4">
-    <div>
+  <section className="rounded-2xl border border-border/60 bg-card/45 px-5 py-5 shadow-[0_1px_0_rgba(255,255,255,0.03)_inset] backdrop-blur-[2px] md:px-6">
+    <div className="space-y-5">
       <div className="flex items-center gap-3">
-        <h3 className="text-lg font-medium text-foreground">{title}</h3>
+        <h3 className="text-base font-semibold tracking-tight text-foreground">
+          {title}
+        </h3>
         {actions && <div className="flex items-center gap-2">{actions}</div>}
       </div>
-      <Separator className="mt-2" />
+      <Separator className="bg-border/70" />
+      {children}
     </div>
-    {children}
-  </div>
+  </section>
 )
 
 const InlineField: React.FC<{
@@ -169,16 +178,28 @@ const InlineField: React.FC<{
   description?: React.ReactNode
   children: React.ReactNode
 }> = ({ label, description, children }) => (
-  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-    <div className="space-y-0.5 sm:w-96 sm:shrink-0">
-      <Label className="text-sm text-foreground">{label}</Label>
+  <div className="grid gap-3 md:grid-cols-[minmax(260px,360px)_minmax(280px,1fr)] md:items-start md:gap-6">
+    <div className="space-y-1">
+      <Label className="text-sm font-medium text-foreground">{label}</Label>
       {description && (
-        <div className="text-xs text-muted-foreground break-words">
+        <div className="break-words text-[13px] leading-5 text-muted-foreground/90">
           {description}
         </div>
       )}
     </div>
-    {children}
+    <div className="min-w-0 md:max-w-xl">{children}</div>
+  </div>
+)
+
+const PaneIntro: FC<{
+  title: string
+  description: string
+}> = ({ title, description }) => (
+  <div className="space-y-1 px-1">
+    <h2 className="text-xl font-semibold tracking-tight text-foreground">
+      {title}
+    </h2>
+    <p className="max-w-2xl text-sm text-muted-foreground/90">{description}</p>
   </div>
 )
 
@@ -217,7 +238,9 @@ export const GeneralPane: React.FC = () => {
   const { data: codexStatus, isLoading: isCodexLoading } = useCodexCliStatus()
   const isCodexPathSource = preferences?.codex_cli_source === 'path'
   const { data: codexVersions, isLoading: isCodexVersionsLoading } =
-    useAvailableCodexVersions({ enabled: isCodexPathSource && !!codexStatus?.installed })
+    useAvailableCodexVersions({
+      enabled: isCodexPathSource && !!codexStatus?.installed,
+    })
   const codexLatestStable = codexVersions?.find(v => !v.prerelease)
   const codexHasUpdate =
     !!codexStatus?.version &&
@@ -227,7 +250,9 @@ export const GeneralPane: React.FC = () => {
     useOpenCodeCliStatus()
   const isOpencodePathSource = preferences?.opencode_cli_source === 'path'
   const { data: opencodeVersions, isLoading: isOpencodeVersionsLoading } =
-    useAvailableOpencodeVersions({ enabled: isOpencodePathSource && !!opencodeStatus?.installed })
+    useAvailableOpencodeVersions({
+      enabled: isOpencodePathSource && !!opencodeStatus?.installed,
+    })
   const opencodeLatestStable = opencodeVersions?.find(v => !v.prerelease)
   const opencodeHasUpdate =
     !!opencodeStatus?.version &&
@@ -444,7 +469,9 @@ export const GeneralPane: React.FC = () => {
         { opencode_cli_source: value },
         {
           onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: opencodeCliQueryKeys.all })
+            queryClient.invalidateQueries({
+              queryKey: opencodeCliQueryKeys.all,
+            })
           },
         }
       )
@@ -738,8 +765,6 @@ export const GeneralPane: React.FC = () => {
     openCliLoginModal('opencode', opencodeStatus.path, ['auth', 'login'])
   }, [opencodeStatus?.path, openCliLoginModal])
 
-
-
   const handleCopyPath = useCallback((path: string | null | undefined) => {
     if (!path) return
     copyToClipboard(path)
@@ -747,7 +772,11 @@ export const GeneralPane: React.FC = () => {
   }, [])
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-5xl space-y-6 pb-10">
+      <PaneIntro
+        title="General"
+        description="Core behavior for sessions, worktrees, archives, notifications, and local CLI integrations."
+      />
       {isNativeApp() && (
         <SettingsSection
           title="Claude CLI"
@@ -761,7 +790,11 @@ export const GeneralPane: React.FC = () => {
               ) : claudeAuth?.authenticated ? (
                 <span className="text-sm text-muted-foreground flex items-center gap-2">
                   Logged in
-                  <Button variant="outline" size="sm" onClick={handleClaudeRelogin}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleClaudeRelogin}
+                  >
                     Relogin
                   </Button>
                 </span>
@@ -791,7 +824,9 @@ export const GeneralPane: React.FC = () => {
               ) : cliStatus?.installed ? (
                 isPathSource ? (
                   <div className="flex items-center gap-2">
-                    <span className="text-sm">{cliStatus.version ?? 'Installed'}</span>
+                    <span className="text-sm">
+                      {cliStatus.version ?? 'Installed'}
+                    </span>
                     {isClaudeVersionsLoading ? (
                       <Loader2 className="size-4 animate-spin text-muted-foreground" />
                     ) : (
@@ -800,15 +835,27 @@ export const GeneralPane: React.FC = () => {
                         size="sm"
                         disabled={!claudeHasUpdate}
                         onClick={() => {
-                          const action = getPathUpdateAction(cliStatus.path, pathDetection?.package_manager, 'claude-code', ['update'])
+                          const action = getPathUpdateAction(
+                            cliStatus.path,
+                            pathDetection?.package_manager,
+                            'claude-code',
+                            ['update']
+                          )
                           if (action) {
-                            openCliLoginModal('claude', action[0], action[1], 'update')
+                            openCliLoginModal(
+                              'claude',
+                              action[0],
+                              action[1],
+                              'update'
+                            )
                           } else {
                             openCliUpdateModal('claude')
                           }
                         }}
                       >
-                        {claudeHasUpdate ? `Update to ${claudeLatestStable?.version}` : 'Up to date'}
+                        {claudeHasUpdate
+                          ? `Update to ${claudeLatestStable?.version}`
+                          : 'Up to date'}
                       </Button>
                     )}
                   </div>
@@ -838,16 +885,18 @@ export const GeneralPane: React.FC = () => {
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <button
-                        onClick={() => handleCopyPath(
-                          preferences?.claude_cli_source === 'path'
-                            ? pathDetection?.path
-                            : cliStatus?.path
-                        )}
+                        onClick={() =>
+                          handleCopyPath(
+                            preferences?.claude_cli_source === 'path'
+                              ? pathDetection?.path
+                              : cliStatus?.path
+                          )
+                        }
                         className="text-left hover:underline cursor-pointer"
                       >
                         {preferences?.claude_cli_source === 'path'
-                          ? pathDetection?.path ?? 'System PATH'
-                          : cliStatus?.path ?? 'Not installed'}
+                          ? (pathDetection?.path ?? 'System PATH')
+                          : (cliStatus?.path ?? 'Not installed')}
                       </button>
                     </TooltipTrigger>
                     <TooltipContent>Click to copy path</TooltipContent>
@@ -863,10 +912,7 @@ export const GeneralPane: React.FC = () => {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="jean">Jean (managed)</SelectItem>
-                    <SelectItem
-                      value="path"
-                      disabled={!pathDetection?.found}
-                    >
+                    <SelectItem value="path" disabled={!pathDetection?.found}>
                       System PATH
                       {!pathDetection?.found && ' (not found)'}
                     </SelectItem>
@@ -921,7 +967,9 @@ export const GeneralPane: React.FC = () => {
               ) : ghStatus?.installed ? (
                 isGhPathSource ? (
                   <div className="flex items-center gap-2">
-                    <span className="text-sm">{ghStatus.version ?? 'Installed'}</span>
+                    <span className="text-sm">
+                      {ghStatus.version ?? 'Installed'}
+                    </span>
                     {isGhVersionsLoading ? (
                       <Loader2 className="size-4 animate-spin text-muted-foreground" />
                     ) : (
@@ -930,15 +978,27 @@ export const GeneralPane: React.FC = () => {
                         size="sm"
                         disabled={!ghHasUpdate}
                         onClick={() => {
-                          const action = getPathUpdateAction(ghStatus.path, ghPathDetection?.package_manager, 'gh', null)
+                          const action = getPathUpdateAction(
+                            ghStatus.path,
+                            ghPathDetection?.package_manager,
+                            'gh',
+                            null
+                          )
                           if (action) {
-                            openCliLoginModal('gh', action[0], action[1], 'update')
+                            openCliLoginModal(
+                              'gh',
+                              action[0],
+                              action[1],
+                              'update'
+                            )
                           } else {
                             openCliUpdateModal('gh')
                           }
                         }}
                       >
-                        {ghHasUpdate ? `Update to ${ghLatestStable?.version}` : 'Up to date'}
+                        {ghHasUpdate
+                          ? `Update to ${ghLatestStable?.version}`
+                          : 'Up to date'}
                       </Button>
                     )}
                   </div>
@@ -968,16 +1028,18 @@ export const GeneralPane: React.FC = () => {
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <button
-                        onClick={() => handleCopyPath(
-                          preferences?.gh_cli_source === 'path'
-                            ? ghPathDetection?.path
-                            : ghStatus?.path
-                        )}
+                        onClick={() =>
+                          handleCopyPath(
+                            preferences?.gh_cli_source === 'path'
+                              ? ghPathDetection?.path
+                              : ghStatus?.path
+                          )
+                        }
                         className="text-left hover:underline cursor-pointer"
                       >
                         {preferences?.gh_cli_source === 'path'
-                          ? ghPathDetection?.path ?? 'System PATH'
-                          : ghStatus?.path ?? 'Not installed'}
+                          ? (ghPathDetection?.path ?? 'System PATH')
+                          : (ghStatus?.path ?? 'Not installed')}
                       </button>
                     </TooltipTrigger>
                     <TooltipContent>Click to copy path</TooltipContent>
@@ -993,10 +1055,7 @@ export const GeneralPane: React.FC = () => {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="jean">Jean (managed)</SelectItem>
-                    <SelectItem
-                      value="path"
-                      disabled={!ghPathDetection?.found}
-                    >
+                    <SelectItem value="path" disabled={!ghPathDetection?.found}>
                       System PATH
                       {!ghPathDetection?.found && ' (not found)'}
                     </SelectItem>
@@ -1028,7 +1087,11 @@ export const GeneralPane: React.FC = () => {
               ) : codexAuth?.authenticated ? (
                 <span className="text-sm text-muted-foreground flex items-center gap-2">
                   Logged in
-                  <Button variant="outline" size="sm" onClick={handleCodexRelogin}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleCodexRelogin}
+                  >
                     Relogin
                   </Button>
                 </span>
@@ -1058,7 +1121,9 @@ export const GeneralPane: React.FC = () => {
               ) : codexStatus?.installed ? (
                 isCodexPathSource ? (
                   <div className="flex items-center gap-2">
-                    <span className="text-sm">{codexStatus.version ?? 'Installed'}</span>
+                    <span className="text-sm">
+                      {codexStatus.version ?? 'Installed'}
+                    </span>
                     {isCodexVersionsLoading ? (
                       <Loader2 className="size-4 animate-spin text-muted-foreground" />
                     ) : (
@@ -1067,15 +1132,29 @@ export const GeneralPane: React.FC = () => {
                         size="sm"
                         disabled={!codexHasUpdate}
                         onClick={() => {
-                          const action = getPathUpdateAction(codexStatus.path, codexPathDetection?.package_manager, 'codex', null, '@openai/codex', codexLatestStable?.version)
+                          const action = getPathUpdateAction(
+                            codexStatus.path,
+                            codexPathDetection?.package_manager,
+                            'codex',
+                            null,
+                            '@openai/codex',
+                            codexLatestStable?.version
+                          )
                           if (action) {
-                            openCliLoginModal('codex', action[0], action[1], 'update')
+                            openCliLoginModal(
+                              'codex',
+                              action[0],
+                              action[1],
+                              'update'
+                            )
                           } else {
                             openCliUpdateModal('codex')
                           }
                         }}
                       >
-                        {codexHasUpdate ? `Update to ${codexLatestStable?.version}` : 'Up to date'}
+                        {codexHasUpdate
+                          ? `Update to ${codexLatestStable?.version}`
+                          : 'Up to date'}
                       </Button>
                     )}
                   </div>
@@ -1105,16 +1184,18 @@ export const GeneralPane: React.FC = () => {
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <button
-                        onClick={() => handleCopyPath(
-                          preferences?.codex_cli_source === 'path'
-                            ? codexPathDetection?.path
-                            : codexStatus?.path
-                        )}
+                        onClick={() =>
+                          handleCopyPath(
+                            preferences?.codex_cli_source === 'path'
+                              ? codexPathDetection?.path
+                              : codexStatus?.path
+                          )
+                        }
                         className="text-left hover:underline cursor-pointer"
                       >
                         {preferences?.codex_cli_source === 'path'
-                          ? codexPathDetection?.path ?? 'System PATH'
-                          : codexStatus?.path ?? 'Not installed'}
+                          ? (codexPathDetection?.path ?? 'System PATH')
+                          : (codexStatus?.path ?? 'Not installed')}
                       </button>
                     </TooltipTrigger>
                     <TooltipContent>Click to copy path</TooltipContent>
@@ -1165,12 +1246,20 @@ export const GeneralPane: React.FC = () => {
               ) : opencodeAuth?.authenticated ? (
                 <span className="text-sm text-muted-foreground flex items-center gap-2">
                   Logged in
-                  <Button variant="outline" size="sm" onClick={handleOpenCodeRelogin}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleOpenCodeRelogin}
+                  >
                     Relogin
                   </Button>
                 </span>
               ) : (
-                <Button variant="outline" size="sm" onClick={handleOpenCodeLogin}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleOpenCodeLogin}
+                >
                   Login
                 </Button>
               )
@@ -1195,7 +1284,9 @@ export const GeneralPane: React.FC = () => {
               ) : opencodeStatus?.installed ? (
                 isOpencodePathSource ? (
                   <div className="flex items-center gap-2">
-                    <span className="text-sm">{opencodeStatus.version ?? 'Installed'}</span>
+                    <span className="text-sm">
+                      {opencodeStatus.version ?? 'Installed'}
+                    </span>
                     {isOpencodeVersionsLoading ? (
                       <Loader2 className="size-4 animate-spin text-muted-foreground" />
                     ) : (
@@ -1204,15 +1295,27 @@ export const GeneralPane: React.FC = () => {
                         size="sm"
                         disabled={!opencodeHasUpdate}
                         onClick={() => {
-                          const action = getPathUpdateAction(opencodeStatus.path, opencodePathDetection?.package_manager, 'opencode', ['upgrade'])
+                          const action = getPathUpdateAction(
+                            opencodeStatus.path,
+                            opencodePathDetection?.package_manager,
+                            'opencode',
+                            ['upgrade']
+                          )
                           if (action) {
-                            openCliLoginModal('opencode', action[0], action[1], 'update')
+                            openCliLoginModal(
+                              'opencode',
+                              action[0],
+                              action[1],
+                              'update'
+                            )
                           } else {
                             openCliUpdateModal('opencode')
                           }
                         }}
                       >
-                        {opencodeHasUpdate ? `Update to ${opencodeLatestStable?.version}` : 'Up to date'}
+                        {opencodeHasUpdate
+                          ? `Update to ${opencodeLatestStable?.version}`
+                          : 'Up to date'}
                       </Button>
                     )}
                   </div>
@@ -1242,16 +1345,18 @@ export const GeneralPane: React.FC = () => {
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <button
-                        onClick={() => handleCopyPath(
-                          preferences?.opencode_cli_source === 'path'
-                            ? opencodePathDetection?.path
-                            : opencodeStatus?.path
-                        )}
+                        onClick={() =>
+                          handleCopyPath(
+                            preferences?.opencode_cli_source === 'path'
+                              ? opencodePathDetection?.path
+                              : opencodeStatus?.path
+                          )
+                        }
                         className="text-left hover:underline cursor-pointer"
                       >
                         {preferences?.opencode_cli_source === 'path'
-                          ? opencodePathDetection?.path ?? 'System PATH'
-                          : opencodeStatus?.path ?? 'Not installed'}
+                          ? (opencodePathDetection?.path ?? 'System PATH')
+                          : (opencodeStatus?.path ?? 'Not installed')}
                       </button>
                     </TooltipTrigger>
                     <TooltipContent>Click to copy path</TooltipContent>
@@ -1372,17 +1477,18 @@ export const GeneralPane: React.FC = () => {
                       >
                         <span className="truncate text-left">
                           {preferences?.build_model
-                            ? (openCodeModelOptions.find(o => o.value === preferences.build_model)?.label
-                              ?? formatOpenCodeModelLabelForSettings(preferences.build_model))
+                            ? (openCodeModelOptions.find(
+                                o => o.value === preferences.build_model
+                              )?.label ??
+                              formatOpenCodeModelLabelForSettings(
+                                preferences.build_model
+                              ))
                             : 'Default model'}
                         </span>
                         <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent
-                      align="start"
-                      className="w-80 p-0"
-                    >
+                    <PopoverContent align="start" className="w-80 p-0">
                       <Command>
                         <CommandInput placeholder="Search models..." />
                         <CommandList onWheel={e => e.stopPropagation()}>
@@ -1396,7 +1502,15 @@ export const GeneralPane: React.FC = () => {
                               }}
                             >
                               Default model
-                              <Check className={cn('ml-auto h-4 w-4', !preferences?.build_model || preferences.build_model === 'default' ? 'opacity-100' : 'opacity-0')} />
+                              <Check
+                                className={cn(
+                                  'ml-auto h-4 w-4',
+                                  !preferences?.build_model ||
+                                    preferences.build_model === 'default'
+                                    ? 'opacity-100'
+                                    : 'opacity-0'
+                                )}
+                              />
                             </CommandItem>
                             {openCodeModelOptions.map(option => (
                               <CommandItem
@@ -1408,7 +1522,14 @@ export const GeneralPane: React.FC = () => {
                                 }}
                               >
                                 <span className="truncate">{option.label}</span>
-                                <Check className={cn('ml-auto h-4 w-4', preferences?.build_model === option.value ? 'opacity-100' : 'opacity-0')} />
+                                <Check
+                                  className={cn(
+                                    'ml-auto h-4 w-4',
+                                    preferences?.build_model === option.value
+                                      ? 'opacity-100'
+                                      : 'opacity-0'
+                                  )}
+                                />
                               </CommandItem>
                             ))}
                           </CommandGroup>
@@ -1458,7 +1579,9 @@ export const GeneralPane: React.FC = () => {
                       </>
                     ) : (
                       <>
-                        <SelectItem value="default">Default thinking</SelectItem>
+                        <SelectItem value="default">
+                          Default thinking
+                        </SelectItem>
                         {thinkingLevelOptions.map(option => (
                           <SelectItem key={option.value} value={option.value}>
                             {option.label}
@@ -1510,17 +1633,18 @@ export const GeneralPane: React.FC = () => {
                       >
                         <span className="truncate text-left">
                           {preferences?.yolo_model
-                            ? (openCodeModelOptions.find(o => o.value === preferences.yolo_model)?.label
-                              ?? formatOpenCodeModelLabelForSettings(preferences.yolo_model))
+                            ? (openCodeModelOptions.find(
+                                o => o.value === preferences.yolo_model
+                              )?.label ??
+                              formatOpenCodeModelLabelForSettings(
+                                preferences.yolo_model
+                              ))
                             : 'Default model'}
                         </span>
                         <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent
-                      align="start"
-                      className="w-80 p-0"
-                    >
+                    <PopoverContent align="start" className="w-80 p-0">
                       <Command>
                         <CommandInput placeholder="Search models..." />
                         <CommandList onWheel={e => e.stopPropagation()}>
@@ -1534,7 +1658,15 @@ export const GeneralPane: React.FC = () => {
                               }}
                             >
                               Default model
-                              <Check className={cn('ml-auto h-4 w-4', !preferences?.yolo_model || preferences.yolo_model === 'default' ? 'opacity-100' : 'opacity-0')} />
+                              <Check
+                                className={cn(
+                                  'ml-auto h-4 w-4',
+                                  !preferences?.yolo_model ||
+                                    preferences.yolo_model === 'default'
+                                    ? 'opacity-100'
+                                    : 'opacity-0'
+                                )}
+                              />
                             </CommandItem>
                             {openCodeModelOptions.map(option => (
                               <CommandItem
@@ -1546,7 +1678,14 @@ export const GeneralPane: React.FC = () => {
                                 }}
                               >
                                 <span className="truncate">{option.label}</span>
-                                <Check className={cn('ml-auto h-4 w-4', preferences?.yolo_model === option.value ? 'opacity-100' : 'opacity-0')} />
+                                <Check
+                                  className={cn(
+                                    'ml-auto h-4 w-4',
+                                    preferences?.yolo_model === option.value
+                                      ? 'opacity-100'
+                                      : 'opacity-0'
+                                  )}
+                                />
                               </CommandItem>
                             ))}
                           </CommandGroup>
@@ -1596,7 +1735,9 @@ export const GeneralPane: React.FC = () => {
                       </>
                     ) : (
                       <>
-                        <SelectItem value="default">Default thinking</SelectItem>
+                        <SelectItem value="default">
+                          Default thinking
+                        </SelectItem>
                         {thinkingLevelOptions.map(option => (
                           <SelectItem key={option.value} value={option.value}>
                             {option.label}

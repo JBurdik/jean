@@ -166,7 +166,7 @@ export function PreferencesDialog() {
     <Dialog open={preferencesOpen} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="overflow-hidden p-0 !w-screen !h-dvh !max-w-screen !max-h-none !rounded-none sm:!w-[calc(100vw-4rem)] sm:!max-w-[calc(100vw-4rem)] sm:!h-[85vh] sm:!rounded-xl font-sans"
+        className="overflow-hidden p-0 !w-screen !h-dvh !max-w-screen !max-h-none !rounded-none sm:!w-[calc(100vw-4rem)] sm:!max-w-[calc(100vw-4rem)] sm:!h-[85vh] sm:!rounded-xl font-sans bg-background"
       >
         <DialogTitle className="sr-only">Settings</DialogTitle>
         <DialogDescription className="sr-only">
@@ -174,7 +174,10 @@ export function PreferencesDialog() {
         </DialogDescription>
 
         <SidebarProvider className="!min-h-0 !h-full items-stretch overflow-hidden">
-          <Sidebar collapsible="none" className="hidden md:flex">
+          <Sidebar
+            collapsible="none"
+            className="hidden border-r border-border/60 bg-sidebar/80 md:flex"
+          >
             <SidebarContent>
               <SidebarGroup>
                 <SidebarGroupContent>
@@ -201,9 +204,9 @@ export function PreferencesDialog() {
             </SidebarContent>
           </Sidebar>
 
-          <main className="flex flex-1 flex-col overflow-hidden">
-            <header className="flex h-16 shrink-0 items-center gap-2">
-              <div className="flex flex-1 items-center gap-2 px-4">
+          <main className="flex flex-1 flex-col overflow-hidden bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.03),transparent_38%)]">
+            <header className="flex h-16 shrink-0 items-center gap-2 border-b border-border/50 bg-background/80 backdrop-blur-sm">
+              <div className="flex flex-1 items-center gap-2 px-4 md:px-6">
                 {/* Mobile pane selector */}
                 <Select
                   value={activePane}
@@ -247,7 +250,7 @@ export function PreferencesDialog() {
               </div>
             </header>
 
-            <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4 pt-0 min-h-0 custom-scrollbar">
+            <div className="flex flex-1 flex-col overflow-y-auto px-4 py-4 md:px-6 md:py-5 min-h-0 custom-scrollbar">
               {activePane === 'general' && <GeneralPane />}
               {activePane === 'appearance' && <AppearancePane />}
               {activePane === 'keybindings' && <KeybindingsPane />}

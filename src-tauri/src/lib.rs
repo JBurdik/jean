@@ -286,11 +286,30 @@ fn default_font_size() -> u32 {
 }
 
 fn default_ui_font() -> String {
-    "geist".to_string()
+    #[cfg(target_os = "macos")]
+    {
+        return "system".to_string();
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    {
+        "geist".to_string()
+    }
 }
 
 fn default_chat_font() -> String {
     "geist".to_string()
+}
+
+#[cfg(target_os = "macos")]
+fn should_apply_macos_rendering_migration(preferences: &AppPreferences) -> bool {
+    preferences.zoom_level == 90
+        && preferences.ui_font == "geist"
+        && preferences.chat_font == "geist"
+        && preferences.ui_font_size == 16
+        && preferences.chat_font_size == 16
+        && preferences.theme == "system"
+        && !preferences.has_seen_feature_tour
 }
 
 fn default_model() -> String {
@@ -409,7 +428,7 @@ fn default_codex_max_agent_threads() -> u32 {
 }
 
 fn default_zoom_level() -> u32 {
-    90 // 90% = slightly smaller default
+    100 // Native webviews render text/icons much more consistently at 100%
 }
 
 fn default_allow_web_tools_in_plan_mode() -> bool {
@@ -1307,12 +1326,21 @@ async fn load_preferences(app: AppHandle) -> Result<AppPreferences, String> {
         format!("Failed to parse preferences: {e}")
     })?;
 
+    let mut needs_resave = false;
+
+    #[cfg(target_os = "macos")]
+    if should_apply_macos_rendering_migration(&preferences) {
+        log::info!("Applying macOS rendering defaults migration");
+        preferences.zoom_level = default_zoom_level();
+        preferences.ui_font = default_ui_font();
+        needs_resave = true;
+    }
+
     // Migrate magic prompts: convert prompts matching current defaults to None
     // so they auto-update when new defaults are shipped
     preferences.magic_prompts.migrate_defaults();
 
     // Migrate CLI profiles: move settings_json from preferences.json to standalone files
-    let mut needs_resave = false;
     for profile in &mut preferences.custom_cli_profiles {
         let path = match get_cli_profile_path(&profile.name) {
             Ok(p) => p,

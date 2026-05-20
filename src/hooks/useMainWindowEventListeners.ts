@@ -573,6 +573,42 @@ export function useMainWindowEventListeners() {
         return
       }
 
+      // Terminal tab management shortcuts work in all terminal modes, including
+      // full-screen session terminals. Handle them before the session guard below.
+      {
+        const terminalWorktreeId = getTerminalShortcutWorktreeId()
+        if (terminalWorktreeId) {
+          const kb = keybindingsRef.current
+          const digitMatch = e.code.match(/^Digit(\d)$/)
+          const digit = digitMatch?.[1] ? parseInt(digitMatch[1], 10) : NaN
+
+          if (
+            (e.metaKey || e.ctrlKey) &&
+            !e.shiftKey &&
+            !e.altKey &&
+            digit >= 1 &&
+            digit <= 9
+          ) {
+            e.preventDefault()
+            e.stopPropagation()
+            switchActiveTerminalTabByIndexForShortcut(digit - 1)
+            return
+          }
+          if (shortcut === kb.new_session) {
+            e.preventDefault()
+            e.stopPropagation()
+            addTerminalTabForShortcut()
+            return
+          }
+          if (shortcut === kb.close_session_or_worktree) {
+            e.preventDefault()
+            e.stopPropagation()
+            closeActiveTerminalTabForShortcut()
+            return
+          }
+        }
+      }
+
       // A focused full-screen/plain terminal session should own all keybindings.
       // Side/modal terminals still use the terminal-specific remapping below.
       if (isPlainSessionTerminalFocused()) return

@@ -425,6 +425,15 @@ function shouldLetAppHandleShortcut(event: KeyboardEvent): boolean {
     target instanceof HTMLElement &&
     target.closest('[data-terminal-surface="session"]')
   ) {
+    if (!event.metaKey) return false
+    const sessionCode = event.code
+    if (!event.shiftKey && !event.altKey && sessionCode === 'KeyT') return true
+    if (!event.shiftKey && !event.altKey && sessionCode === 'KeyW') return true
+    if (sessionCode === 'Backquote') return true
+    if (!event.shiftKey && !event.altKey && /^Digit[1-9]$/.test(sessionCode))
+      return true
+    if (event.altKey && (sessionCode === 'Backspace' || sessionCode === 'Delete'))
+      return true
     return false
   }
 

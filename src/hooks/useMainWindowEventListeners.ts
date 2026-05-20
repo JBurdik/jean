@@ -573,15 +573,24 @@ export function useMainWindowEventListeners() {
         return
       }
 
-      // Terminal tab management shortcuts work in all terminal modes, including
-      // full-screen session terminals. Handle them before the session guard below.
-      {
-        const terminalWorktreeId = getTerminalShortcutWorktreeId()
-        if (terminalWorktreeId) {
-          const kb = keybindingsRef.current
+      // When a full-screen session terminal is focused, still route tab
+      // management shortcuts before the early-return guard below.
+      // We check isPlainSessionTerminalFocused() directly (the same condition
+      // that blocks shortcuts below) so there's no secondary DOM check that
+      // could silently fail.
+      if (isPlainSessionTerminalFocused()) {
+        const kb = keybindingsRef.current
+        const uiState = useUIStore.getState()
+        const chatState = useChatStore.getState()
+        const worktreeId = uiState.sessionChatModalOpen
+          ? (uiState.sessionChatModalWorktreeId ?? chatState.activeWorktreeId)
+          : chatState.activeWorktreeId
+
+        if (worktreeId) {
+          const termState = useTerminalStore.getState()
+
           const digitMatch = e.code.match(/^Digit(\d)$/)
           const digit = digitMatch?.[1] ? parseInt(digitMatch[1], 10) : NaN
-
           if (
             (e.metaKey || e.ctrlKey) &&
             !e.shiftKey &&
@@ -591,19 +600,38 @@ export function useMainWindowEventListeners() {
           ) {
             e.preventDefault()
             e.stopPropagation()
-            switchActiveTerminalTabByIndexForShortcut(digit - 1)
+            const tabs = (termState.terminals[worktreeId] ?? []).filter(
+              isPanelTerminal
+            )
+            const tab = tabs[digit - 1]
+            if (tab) termState.setActiveTerminal(worktreeId, tab.id)
             return
           }
+
           if (shortcut === kb.new_session) {
             e.preventDefault()
             e.stopPropagation()
-            addTerminalTabForShortcut()
+            termState.addTerminal(worktreeId)
             return
           }
+
           if (shortcut === kb.close_session_or_worktree) {
             e.preventDefault()
             e.stopPropagation()
-            closeActiveTerminalTabForShortcut()
+            const activeId = termState.activeTerminalIds[worktreeId]
+            if (activeId) {
+              invoke('stop_terminal', { terminalId: activeId }).catch(() => {})
+              disposeTerminal(activeId)
+              termState.removeTerminal(worktreeId, activeId)
+              const remaining = (
+                useTerminalStore.getState().terminals[worktreeId] ?? []
+              ).filter(isPanelTerminal)
+              if (remaining.length === 0) {
+                termState.setTerminalPanelOpen(worktreeId, false)
+                termState.setTerminalVisible(false)
+                termState.setModalTerminalOpen(worktreeId, false)
+              }
+            }
             return
           }
         }
